@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital - Amaral Cantina</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Fonte -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bs-primary: #8b0000;
+            --bs-body-font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #121212;
+            color: #eaeaea;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: rgba(139, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand img {
+            height: 50px;
+            border-radius: 8px;
+        }
+
+        /* BOTÕES */
+
+        .btn-outline-light {
+            border-radius: 10px;
+        }
+
+        .btn-outline-light:hover {
+            background: var(--bs-primary);
+            border-color: var(--bs-primary);
+        }
+
+        /* CATEGORIAS */
+
+        .btn-category {
+            border-radius: 50px;
+            padding: 6px 16px;
+            font-size: 0.9rem;
+            transition: all .25s ease;
+        }
+
+        .btn-category:hover {
+            background: var(--bs-primary);
+            transform: scale(1.05);
+        }
+
+        /* TÍTULOS */
+
+        h2 {
+            font-weight: 600;
+            border-left: 4px solid var(--bs-primary);
+            padding-left: 12px;
+            margin-bottom: 30px;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: #1e1e1e;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-body {
+            padding: 1.4rem;
+        }
+
+        .card-footer {
+            background: #181818;
+            border-top: 1px solid #2a2a2a;
+            padding: 1rem 1.4rem;
+        }
+
+        /* IMAGEM */
+
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        /* TEXTO */
+
+        .card-text {
+            color: #bfbfbf;
+            font-size: 0.95rem;
+        }
+
+        /* PREÇO */
+
+        .price {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffc107;
+        }
+
+        /* BOTÃO PRINCIPAL */
+
+        .btn-add {
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #0d0d0d;
+            margin-top: 80px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* CONTAINER */
+
+        .container {
+            max-width: 1140px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top">
+        <div class="container">
+
+            <a class="navbar-brand d-flex align-items-center fw-semibold" href="#">
+                <img src="/static/images/amaral-cantina-logo.jpeg" class="me-2">
+                Amaral Cantina
+            </a>
+
+            <div class="ms-auto d-flex gap-2">
+
+                <a href="{% url 'detalhe_carrinho' %}" class="btn btn-outline-light">
+                    🛒 Carrinho
+                </a>
+
+                <a href="/admin/" class="btn btn-outline-light">
+                    Admin
+                </a>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- CATEGORIAS -->
+
+    <div class="container my-4 text-center">
+
+        <h5 class="mb-3 text-secondary">Filtrar por categoria</h5>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+
+            {% for categoria in categorias %}
+
+            <a href="#cat-{{ categoria.id }}" class="btn btn-outline-light btn-category">
+                {{ categoria.nome }}
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- CARDÁPIO -->
+
+    <div class="container my-5">
+
+        {% for categoria in categorias %}
+
+        <h2 id="cat-{{ categoria.id }}">{{ categoria.nome }}</h2>
+
+        <div class="row g-4">
+
+            {% for item in categoria.itens.all %}
+
+            <div class="col-12 col-sm-6 col-lg-4">
+
+                <div class="card h-100">
+
+                    {% if item.imagem %}
+                    <img src="{{ item.imagem.url }}" class="card-img-top" alt="{{ item.nome }}">
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <h5 class="card-title fw-semibold">
+                            {{ item.nome }}
+                        </h5>
+
+                        <p class="card-text">
+                            {{ item.descricao }}
+                        </p>
+
+                    </div>
+
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+
+                        <span class="price">
+                            R$ {{ item.preco }}
+                        </span>
+
+                        {% if item.disponivel %}
+
+                        <a href="{% url 'adicionar_ao_carrinho' item.id %}" class="btn btn-outline-light btn-add">
+                            🛒 Adicionar
+                        </a>
+
+                        {% else %}
+
+                        <span class="badge bg-secondary">
+                            Indisponível
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <footer class="text-white text-center py-4">
+        © {{ now|date:"Y" }} Amaral Cantina — Feito com cuidado 🍝
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
